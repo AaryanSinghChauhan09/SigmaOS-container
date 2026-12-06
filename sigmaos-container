@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# sigmaos-container — container runtime helper for SigmaOS.
+# podman/docker wrapper: images, ps, run, stop, rm, logs, exec.
+# Inspired by GNOME Boxes' container view and distrobox workflows.
+#
+# Commands:
+#   sigmaos-container ps [--all]       List containers
+#   sigmaos-container images           List images
+#   sigmaos-container run IMAGE [CMD…] Run a container (foreground)
+#   sigmaos-container stop NAME        Stop a container
+#   sigmaos-container rm NAME          Remove a container
+#   sigmaos-container logs NAME [-f]   Show container logs
+#   sigmaos-container exec NAME CMD    Exec into a running container
+#   sigmaos-container info NAME        Inspect a container
+#   -h, --help                         Show this help
+#
+# Backend: podman preferred (rootless, SigmaOS default), docker fallback.
+# Exit code: 0 ok, 1 usage error, 2 no runtime.
+
+set -u
+PROG="sigmaos-container"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+
+backend() {
+    if command -v podman >/dev/null 2>&1; then echo podman
+    elif command -v docker >/dev/null 2>&1; then echo docker
+    else echo none; fi
+}
+BE=""
+be() { [[ -z "$BE" ]] && BE=$(backend); echo "$BE"; }
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  ps [--all]          List containers
+  images              List images
+  run IMAGE [CMD…]    Run container (add -- -d for detached)
+  stop NAME           Stop a container
+  rm NAME             Remove a container
+  logs NAME [-f]      Show logs
+  exec NAME CMD       Exec command in container
+  info NAME           Inspect container
+  -h, --help          Show this help
+
+Backend: podman (preferred) or docker.
+EOF
+}
+
+need_rt() { [[ "$(be)" != none ]] || { echo "$PROG: neither podman nor docker found" >&2; return 2; }; }
+need_name() { [[ -n "${1:-}" ]] || { echo "Usage: $PROG $2 NAME" >&2; return 1; }; }
+
+case "${1:-ps}" in
+    ps|"")
+        need_rt || exit 2; shift 2>/dev/null || true
+        if [[ "${1:-}" == "--all" || "${1:-}" == "-a" ]]; then "$(be)" ps -a; else "$(be)" ps; fi ;;
+    images)
+        need_rt || exit 2; "$(be)" images ;;
+    run)
+        need_rt || exit 2; shift
+        [[ $# -eq 0 ]] && { echo "Usage: $PROG run IMAGE [CMD…]" >&2; exit 1; }
+        "$(be)" run --rm "$@" ;;
+    stop)
+        need_name "${2:-}" stop || exit 1; need_rt || exit 2
+        "$(be)" stop "$2" ;;
+    rm)
+        need_name "${2:-}" rm || exit 1; need_rt || exit 2
+        "$(be)" rm "$2" ;;
+    logs)
+        need_name "${2:-}" logs || exit 1; need_rt || exit 2
+        "$(be)" logs "${@:2}" ;;
+    exec)
+        [[ $# -lt 3 ]] && { echo "Usage: $PROG exec NAME CMD [args…]" >&2; exit 1; }
+        need_rt || exit 2
+        name="$2"; shift 2
+        "$(be)" exec "$name" "$@" ;;
+    info)
+        need_name "${2:-}" info || exit 1; need_rt || exit 2
+        "$(be)" inspect "$2" | head -40 ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
