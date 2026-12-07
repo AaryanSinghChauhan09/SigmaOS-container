@@ -50,12 +50,40 @@ EOF
 need_rt() { [[ "$(be)" != none ]] || { echo "$PROG: neither podman nor docker found" >&2; return 2; }; }
 need_name() { [[ -n "${1:-}" ]] || { echo "Usage: $PROG $2 NAME" >&2; return 1; }; }
 
+json_norm() {
+    # Accepts JSON array, single object, or JSONL; emits a JSON array.
+    python3 -c 'import sys,json
+data=sys.stdin.read().strip()
+if not data:
+    print("[]"); raise SystemExit
+try:
+    obj=json.loads(data)
+    print(json.dumps(obj if isinstance(obj,list) else [obj]))
+except Exception:
+    rows=[json.loads(l) for l in data.splitlines() if l.strip()]
+    print(json.dumps(rows))'
+}
+
+rt_json() {
+    # rt_json <subcommand> [args...] — runs podman/docker with JSON format
+    local sub="$1"; shift
+    if [[ "$(be)" == podman ]]; then
+        podman "$sub" --format json "$@" 2>/dev/null | json_norm
+    else
+        docker "$sub" --format json "$@" 2>/dev/null | json_norm
+    fi
+}
+
 case "${1:-ps}" in
     ps|"")
         need_rt || exit 2; shift 2>/dev/null || true
-        if [[ "${1:-}" == "--all" || "${1:-}" == "-a" ]]; then "$(be)" ps -a; else "$(be)" ps; fi ;;
+        if [[ "${1:-}" == "--json" ]]; then
+            shift; rt_json ps "$@"
+        elif [[ "${1:-}" == "--all" || "${1:-}" == "-a" ]]; then "$(be)" ps -a; else "$(be)" ps; fi ;;
     images)
-        need_rt || exit 2; "$(be)" images ;;
+        need_rt || exit 2
+        if [[ "${2:-}" == "--json" ]]; then rt_json images; else "$(be)" images; fi ;;
+    --json)  need_rt || exit 2; rt_json ps ;;
     run)
         need_rt || exit 2; shift
         [[ $# -eq 0 ]] && { echo "Usage: $PROG run IMAGE [CMD…]" >&2; exit 1; }
@@ -76,7 +104,7 @@ case "${1:-ps}" in
         "$(be)" exec "$name" "$@" ;;
     info)
         need_name "${2:-}" info || exit 1; need_rt || exit 2
-        "$(be)" inspect "$2" | head -40 ;;
+        if [[ "${3:-}" == "--json" ]]; then "$(be)" inspect "$2"; else "$(be)" inspect "$2" | head -40; fi ;;
     -h|--help|help) usage; exit 0 ;;
     *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
 esac
