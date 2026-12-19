@@ -1,6 +1,6 @@
 ---
 name: sigmaos-container-maintenance
-description: Maintain SigmaOS-container (sigmaos): Container runtime helper — podman/docker wrapper: ps, images, run, stop, rm, logs, exec, info.
+description: "Maintain SigmaOS-container (sigmaos): Container runtime helper — podman/docker wrapper: ps, images, run, stop, rm, logs, exec, info."
 ---
 
 # SigmaOS-container Maintenance & Parity Skill
