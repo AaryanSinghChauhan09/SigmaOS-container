@@ -59,3 +59,14 @@ Architectural and reliability patterns inspired by mature open-source components
 1. Support rootless OCI/QEMU isolation, cgroups v2 quotas, and idempotent state reconciliation (Podman/Kubernetes pattern).
 2. Emit OpenTelemetry-compatible structured traces and bounded-cardinality metrics.
 3. Add lifecycle tear-down, quota-breach, and telemetry serialization tests in CI.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `Stable`
+- **Test evidence:** bash -n clean; ps verified against live podman
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
