@@ -4,7 +4,7 @@ Container runtime helper — podman/docker wrapper: ps, images, run, stop, rm, l
 
 ## Overview
 
-`SigmaOS-container` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-container` — Container runtime helper — podman/docker wrapper: ps, images, run, stop, rm, logs, exec, info. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
