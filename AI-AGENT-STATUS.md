@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-container
 - **Description:** Container runtime helper — podman/docker wrapper: ps, images, run, stop, rm, logs, exec, info.
-- **Implementation:** Rust crate — 1 source file(s), ~50 LOC + shell tool(s): `sigmaos-container`
+- **Implementation:** Rust — 1 source file(s), ~50 LOC + 2 shell script(s), ~112 LOC + shell tool(s): `sigmaos-container`
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(readme): regenerate with extracted CLI usage (2026-12-21)
+- **Last commit:** docs(readme): regenerate — Quick start + What's next sections (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
