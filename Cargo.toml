@@ -3,7 +3,7 @@ name = "sigmaos-container"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Container runtime helper â podman/docker wrapper: ps, images, run, stop, rm, logs, exec, info."
+description = "Container runtime helper — podman/docker wrapper: ps, images, run, stop, rm, logs, exec, info."
 [[bin]]
 name = "sigmaos-container"
 path = "src/main.rs"
