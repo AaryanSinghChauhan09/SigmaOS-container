@@ -1,6 +1,11 @@
 # Changelog
 
-## [0.1.0] - 2026-12-06
+## Unreleased
 
 ### Added
-- Initial SigmaOS container component
+
+- initial container component (2026-12-06, `5c6677c`)
+
+### Changed
+
+- sigmaos-container: --json on ps/images/info (2026-12-07, `9183f34`)
