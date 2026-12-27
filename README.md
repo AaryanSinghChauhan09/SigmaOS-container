@@ -2,8 +2,8 @@
 
 - **Description:** Container runtime helper — podman/docker wrapper: ps, images, run, stop, rm, logs, exec, info.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-container`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-container`
 - **Tests:** `tests/` present
 - **Provides:** `container_management`
 
@@ -31,10 +31,6 @@ bash -n clean; ps verified against live podman
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-container --help
 ```
 
@@ -46,7 +42,8 @@ bash -n clean; ps verified against live podman
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-container
+./sigmaos-container
 ```
 
 ## Agent notes
