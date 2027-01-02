@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [container_Wiki](container_Wiki.md) — SigmaOS-container Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-container — Development Plan
 
 ## Fleet
 
